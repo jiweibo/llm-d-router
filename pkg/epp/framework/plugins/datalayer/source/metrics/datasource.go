@@ -74,7 +74,8 @@ type metricsDatasourceParams struct {
 	ProxyURL string `json:"proxyURL,omitempty"`
 	// Interval is the scrape period (e.g. "1s"). Rounded to the nearest multiple
 	// of --refresh-metrics-interval. Empty or omitted means every base tick.
-	Interval string `json:"interval"`
+	Interval string           `json:"interval"`
+	Auth     *http.AuthConfig `json:"auth,omitempty"`
 	// Families lists metric families to keep in addition to the ones the source's extractors
 	// declare (FamilyReader). Every other line of a scrape is dropped before parsing. The list
 	// must cover the families of extractors that do not declare theirs; when it is empty and
@@ -116,7 +117,7 @@ func MetricsDataSourceFactory(name string, parameters *json.Decoder, handle fwkp
 		return nil, err
 	}
 
-	opts := []http.Option{intervalOpt, proxyOpt}
+	opts := []http.Option{intervalOpt, proxyOpt, http.WithAuth(cfg.Auth)}
 	if cfg.Port != nil {
 		opts = append(opts, http.WithPortOverride(*cfg.Port))
 	}

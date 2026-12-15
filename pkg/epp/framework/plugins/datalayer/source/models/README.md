@@ -17,6 +17,7 @@ The Models Data Source polls inference server pods for model information and pas
 
 ## Configuration
 
+- `auth` enables optional [Bearer authentication](../http/README.md#bearer-authentication).
 - `scheme` (string, optional, default: `"http"`): Protocol scheme: `"http"` or `"https"`.
 - `path` (string, optional, default: `"/v1/models"`): URL path for the models API endpoint.
 - `insecureSkipVerify` (bool, optional, default: `true`): Skip TLS certificate verification.

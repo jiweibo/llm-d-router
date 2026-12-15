@@ -466,6 +466,7 @@ type; no endpoint, pod or plugin-instance labels are emitted.
 | `llm_d_epp_datalayer_polls_total` | Counter | `source_type`, `outcome` | Polls the collector ran, by outcome. `outcome` is `success`, `error` or `timeout`. |
 | `llm_d_epp_datalayer_poll_duration_seconds` | Histogram | `source_type` | Wall-clock time of each `Dispatch` call, from the call to its return. The histogram uses cumulative buckets with finite upper bounds from 0.5 ms to 2.5 s. The per-poll deadline is 1 s. |
 | `llm_d_epp_datalayer_poll_errors_total` | Counter | `source_type` | Polls whose `Dispatch` returned an error. |
+| `llm_d_epp_datalayer_auth_failures_total` | Counter | `source_type`, `reason` | HTTP 401 and 403 responses (including anonymous polls), file refresh failures and unmapped targets. Reasons are `401`, `403`, `credential_error` and `unmapped_endpoint`. |
 | `llm_d_epp_datalayer_extract_errors_total` | Counter | `source_type`, `extractor_type` | Extractor failures. |
 
 A poll is one `Dispatch` call on a polling source for one endpoint. Ticks a source skips because

@@ -105,6 +105,7 @@ type TLSOptions struct {
 type Option func(*options)
 
 type options struct {
+	auth           *AuthConfig
 	portOverride   int
 	useNodeAddress bool
 	interval       time.Duration
@@ -208,6 +209,7 @@ func NewHTTPDataSource[T any](scheme, path string, tlsOpts TLSOptions,
 	}
 
 	cl := &client{
+		sourceType: pluginType,
 		Client: http.Client{
 			Timeout:   timeout,
 			Transport: baseTransport,
@@ -217,6 +219,16 @@ func NewHTTPDataSource[T any](scheme, path string, tlsOpts TLSOptions,
 				return http.ErrUseLastResponse
 			},
 		},
+	}
+	if cfg.auth != nil {
+		if scheme != "https" || tlsOpts.skipServerVerification() {
+			return nil, errors.New("bearer auth requires verified HTTPS")
+		}
+		auth, err := newBearerAuth(cfg.auth)
+		if err != nil {
+			return nil, err
+		}
+		cl.auth = auth
 	}
 	if scheme == "https" || cfg.proxyURL != nil {
 		// baseTransport is shared by every source; a source that changes it gets a copy.
@@ -267,10 +279,14 @@ func caCertPool(path string) (*x509.CertPool, error) {
 	return pool, nil
 }
 
+func (opts TLSOptions) skipServerVerification() bool {
+	return opts.SkipVerify && opts.CACertPath == ""
+}
+
 // tlsClientConfig builds a tls.Config: server verification via CACertPath (or the
 // system pool), plus an mTLS client certificate when ClientCertPath is set.
 func tlsClientConfig(opts TLSOptions) (*tls.Config, error) {
-	cfg := &tls.Config{InsecureSkipVerify: opts.SkipVerify && opts.CACertPath == ""} //#nosec -- see TLSOptions doc; operator-supplied flag with documented threat model
+	cfg := &tls.Config{InsecureSkipVerify: opts.skipServerVerification()} //#nosec -- see TLSOptions doc; operator-supplied flag with documented threat model
 	if opts.CACertPath != "" {
 		pool, err := caCertPool(opts.CACertPath)
 		if err != nil {

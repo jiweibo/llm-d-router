@@ -132,6 +132,7 @@ func RegisterWithOptions(opts RegisterOptions, customCollectors ...prometheus.Co
 		metrics.Registry.MustRegister(llmdFlowControlRevocationConfirmationDuration)
 		metrics.Registry.MustRegister(llmdInferenceModelRewriteDecisionsTotal)
 		metrics.Registry.MustRegister(LlmdDataLayerPollErrorsTotal)
+		metrics.Registry.MustRegister(LlmdDataLayerAuthFailuresTotal)
 		metrics.Registry.MustRegister(LlmdDataLayerExtractErrorsTotal)
 		metrics.Registry.MustRegister(LlmdDataLayerPollsTotal)
 		metrics.Registry.MustRegister(LlmdDataLayerPollDuration)
@@ -200,6 +201,7 @@ func Reset() {
 	llmdFlowControlRevocationConfirmationDuration.Reset()
 	llmdInferenceModelRewriteDecisionsTotal.Reset()
 	LlmdDataLayerPollErrorsTotal.Reset()
+	LlmdDataLayerAuthFailuresTotal.Reset()
 	LlmdDataLayerExtractErrorsTotal.Reset()
 	LlmdDataLayerPollsTotal.Reset()
 	LlmdDataLayerPollDuration.Reset()
@@ -729,6 +731,11 @@ func RecordInferenceModelRewriteDecision(modelRewriteName, modelName, targetMode
 // RecordDataLayerPollError increments the poll error counter for a source type.
 func RecordDataLayerPollError(sourceType string) {
 	LlmdDataLayerPollErrorsTotal.WithLabelValues(sourceType).Inc()
+}
+
+// RecordDataLayerAuthFailure counts failed credentials and HTTP 401/403 responses.
+func RecordDataLayerAuthFailure(sourceType, reason string) {
+	LlmdDataLayerAuthFailuresTotal.WithLabelValues(sourceType, reason).Inc()
 }
 
 // RecordDataLayerExtractError increments the extract error counter for a source/extractor type.

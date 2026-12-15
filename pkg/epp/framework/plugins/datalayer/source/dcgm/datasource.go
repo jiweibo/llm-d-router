@@ -47,7 +47,8 @@ type dcgmDatasourceParams struct {
 	UseNodeAddress bool `json:"useNodeAddress"`
 	// Interval is the scrape period (e.g. "1s"). Rounded to the nearest multiple
 	// of --refresh-metrics-interval. Empty or omitted means every base tick.
-	Interval string `json:"interval"`
+	Interval string           `json:"interval"`
+	Auth     *http.AuthConfig `json:"auth,omitempty"`
 }
 
 // NewHTTPDCGMDataSource constructs a DCGMDataSource with the given parameters.
@@ -78,7 +79,7 @@ func DCGMDataSourceFactory(name string, parameters *json.Decoder, _ plugin.Handl
 	if err != nil {
 		return nil, err
 	}
-	opts = append(opts, intervalOpt)
+	opts = append(opts, intervalOpt, http.WithAuth(cfg.Auth))
 
 	ds, err := http.NewHTTPDataSource(cfg.Scheme, cfg.Path, http.TLSOptions{SkipVerify: cfg.InsecureSkipVerify},
 		DCGMDataSourceType, name, parsePrometheus, opts...)

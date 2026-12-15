@@ -19,14 +19,19 @@ package http
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 	"time"
 
 	"k8s.io/apimachinery/pkg/types"
+
+	"github.com/llm-d/llm-d-router/pkg/epp/metrics"
 )
 
 // Client is an interface for retrieving the data from an endpoint URL.
@@ -75,6 +80,8 @@ var (
 
 type client struct {
 	http.Client
+	sourceType string
+	auth       *bearerAuth
 }
 
 func (cl *client) Get(ctx context.Context, target *url.URL, ep Addressable,
@@ -83,17 +90,47 @@ func (cl *client) Get(ctx context.Context, target *url.URL, ep Addressable,
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %v", err)
 	}
+	if cl.auth != nil {
+		token := cl.auth.shared
+		if token == nil {
+			token = cl.auth.endpoints[req.URL.Host]
+			if token == nil {
+				metrics.RecordDataLayerAuthFailure(cl.sourceType, "unmapped_endpoint")
+				return nil, fmt.Errorf("no credential for endpoint %s", ep.GetID())
+			}
+		}
+		value, err := token.value()
+		if err != nil {
+			metrics.RecordDataLayerAuthFailure(cl.sourceType, "credential_error")
+			return nil, err
+		}
+		req.Header.Set("Authorization", value)
+	}
 	resp, err := cl.Do(req) //#nosec -- target URL is constructed from operator endpoint metadata
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch data from %s: %w", ep.GetID(), err)
+		return nil, fmt.Errorf("failed to fetch data from %s: %w", ep.GetID(), redactBearerError(req, err))
 	}
 	defer func() {
 		_ = resp.Body.Close()
 	}()
 
+	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
+		metrics.RecordDataLayerAuthFailure(cl.sourceType, strconv.Itoa(resp.StatusCode))
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("unexpected status code from %s: %v", ep.GetID(), resp.StatusCode)
 	}
 
-	return parser(resp.Body)
+	data, err := parser(resp.Body)
+	return data, redactBearerError(req, err)
+}
+
+// A malformed Location or a parser error can quote a token echoed by the server.
+func redactBearerError(req *http.Request, err error) error {
+	if err != nil {
+		if token, ok := strings.CutPrefix(req.Header.Get("Authorization"), bearerPrefix); ok && strings.Contains(err.Error(), token) {
+			return errors.New("authenticated poll failed (details redacted)")
+		}
+	}
+	return err
 }

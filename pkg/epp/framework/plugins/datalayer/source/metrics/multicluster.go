@@ -74,5 +74,5 @@ func MultiClusterMetricsDataSourceFactory(name string, parameters *json.Decoder,
 			ClientCertPath: cfg.ClientCertPath,
 			ClientKeyPath:  cfg.ClientKeyPath,
 		},
-		MultiClusterMetricsDataSourceType, name, parser, intervalOpt, observer)
+		MultiClusterMetricsDataSourceType, name, parser, intervalOpt, observer, http.WithAuth(cfg.Auth))
 }
