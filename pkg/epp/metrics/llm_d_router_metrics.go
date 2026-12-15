@@ -588,6 +588,16 @@ var (
 		[]string{"source_type"},
 	)
 
+	// LlmdDataLayerAuthFailuresTotal records poll authentication failures by source type and reason.
+	LlmdDataLayerAuthFailuresTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Subsystem: LLMDRouterEndpointPickerSubsystem,
+			Name:      "datalayer_auth_failures_total",
+			Help:      metricsutil.HelpMsgWithStability("HTTP poll authentication failures by source type and reason.", compbasemetrics.ALPHA),
+		},
+		[]string{"source_type", "reason"},
+	)
+
 	// LlmdDataLayerExtractErrorsTotal records extract errors per source/extractor type.
 	LlmdDataLayerExtractErrorsTotal = prometheus.NewCounterVec(
 		prometheus.CounterOpts{

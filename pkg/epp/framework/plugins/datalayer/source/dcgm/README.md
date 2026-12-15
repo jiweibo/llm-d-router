@@ -24,6 +24,7 @@ server port via `HTTPDataSource` options.
 
 ## Configuration
 
+- `auth` enables optional [Bearer authentication](../http/README.md#bearer-authentication).
 - `scheme` (string, optional, default: `"http"`): Protocol scheme: `"http"` or `"https"`.
 - `path` (string, optional, default: `"/metrics"`): URL path for the DCGM Exporter metrics endpoint.
 - `port` (int, optional, default: `9400`): Port where the DCGM Exporter listens.

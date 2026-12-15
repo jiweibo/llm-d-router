@@ -21,6 +21,7 @@ The Metrics Data Source is a data layer plugin that polls a Prometheus-compatibl
 
 The plugin config supports:
 
+-   `auth` enables optional [Bearer authentication](../http/README.md#bearer-authentication).
 -   `scheme` (default "http"): The protocol scheme to use for metrics retrieval.
 -   `path` (default "/metrics"): The URL path to use for metrics retrieval.
 -   `insecureSkipVerify` (default true): Whether to skip TLS certificate verification when using the "https" scheme.

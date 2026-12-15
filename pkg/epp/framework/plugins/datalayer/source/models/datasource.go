@@ -52,7 +52,8 @@ type modelsDatasourceParams struct {
 	ClientKeyPath  string `json:"clientKeyPath"`
 	// Interval is the scrape period (e.g. "5s"). Rounded to the nearest multiple
 	// of --refresh-metrics-interval. Empty or omitted means every base tick.
-	Interval string `json:"interval"`
+	Interval string           `json:"interval"`
+	Auth     *http.AuthConfig `json:"auth,omitempty"`
 }
 
 // NewHTTPModelsDataSource constructs a ModelsDataSource with the given scheme and path.
@@ -93,7 +94,7 @@ func ModelDataSourceFactory(name string, parameters *json.Decoder, _ plugin.Hand
 			ClientCertPath: cfg.ClientCertPath,
 			ClientKeyPath:  cfg.ClientKeyPath,
 		},
-		ModelsDataSourceType, name, parseModels, intervalOpt)
+		ModelsDataSourceType, name, parseModels, intervalOpt, http.WithAuth(cfg.Auth))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create HTTP data source: %w", err)
 	}
